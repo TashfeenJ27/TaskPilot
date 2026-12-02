@@ -1,8 +1,8 @@
 {
-  "name": "flowboard",
+  "name": "taskpilot",
   "private": true,
   "version": "1.0.0",
-  "description": "A fast, offline-first Kanban board with drag & drop, labels, search and dark mode.",
+  "description": "A browser-based project workspace with a Kanban board, task checklists and a calendar.",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -39,6 +39,6 @@
     "vitest": "^5.1.0"
   },
   "engines": {
-    "node": ">=20.19"
+    "node": "^22.22.2 || ^24.15.0 || >=26"
   }
 }

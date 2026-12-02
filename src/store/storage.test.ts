@@ -17,6 +17,20 @@ describe('storage', () => {
     expect(loadBoard()).toBeNull();
   });
 
+  it('loads an original version 1 board without status or checklist fields', () => {
+    const original = createSeedBoard();
+    Object.values(original.columns).forEach((column) => delete column.status);
+    Object.values(original.cards).forEach((card) => delete card.checklist);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(original));
+    expect(loadBoard()).toEqual(original);
+  });
+
+  it('rejects invalid imported checklist completion values', () => {
+    const board = createSeedBoard();
+    const invalid = { ...board.cards.c1, checklist: [{ id: 'item', title: 'Review', completed: 'no' }] };
+    expect(isBoard({ ...board, cards: { ...board.cards, c1: invalid } })).toBe(false);
+  });
+
   it('rejects boards that reference unknown cards', () => {
     const board = createSeedBoard();
     board.columns.todo.cardIds.push('ghost');

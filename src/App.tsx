@@ -13,7 +13,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { SortableContext, horizontalListSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import type { Board, Card, Column, Filters } from './types';
+import type { Card, Column, Filters } from './types';
 import { useBoard } from './store/useBoard';
 import { findColumnOfCard } from './store/boardReducer';
 import { createSeedBoard } from './store/seed';
@@ -28,13 +28,17 @@ import { CardDialog } from './components/CardDialog';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { InlineForm } from './components/InlineForm';
 import { Toast, type ToastMessage } from './components/Toast';
-import { PlusIcon } from './components/Icons';
+import { CalendarIcon, PlusIcon } from './components/Icons';
+import { CalendarView } from './components/CalendarView';
+import { ProjectOverview } from './components/ProjectOverview';
+import { getBoardStats, getColumnStatus } from './utils/stats';
 
 export default function App() {
   const { board, dispatch, undo, redo, canUndo, canRedo, beginTransaction, endTransaction, cancelTransaction } =
     useBoard();
   const { theme, toggle: toggleTheme } = useTheme();
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [view, setView] = useState<'board' | 'calendar'>('board');
   const [openCardId, setOpenCardId] = useState<string | null>(null);
   const [addingColumnId, setAddingColumnId] = useState<string | null>(null);
   const [addingColumn, setAddingColumn] = useState(false);
@@ -65,12 +69,6 @@ export default function App() {
     }
     return result;
   }, [board, filters, filtering]);
-
-  const stats = useMemo(() => {
-    const total = Object.keys(board.cards).length;
-    const lastColumn = board.columns[board.columnOrder[board.columnOrder.length - 1]];
-    return { total, done: lastColumn?.cardIds.length ?? 0 };
-  }, [board]);
 
   // ---------- drag & drop ----------
 
@@ -147,7 +145,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${board.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'board'}.flowboard.json`;
+    a.download = `${board.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'board'}.taskpilot.json`;
     a.click();
     URL.revokeObjectURL(url);
     notify('Board exported');
@@ -157,10 +155,10 @@ export default function App() {
     try {
       const parsed: unknown = JSON.parse(await file.text());
       if (!isBoard(parsed)) throw new Error('invalid');
-      dispatch({ type: 'board/replace', board: parsed as Board });
-      notify(`Imported “${(parsed as Board).title}”`, true);
+      dispatch({ type: 'board/replace', board: parsed });
+      notify(`Imported “${parsed.title}”`, true);
     } catch {
-      notify('That file is not a valid Flowboard export');
+      notify('That file is not a valid board export');
     }
   }
 
@@ -169,9 +167,15 @@ export default function App() {
     notify('Board reset to demo data', true);
   }
 
+  function addTask() {
+    setView('board');
+    if (board.columnOrder[0]) setAddingColumnId(board.columnOrder[0]);
+    else setAddingColumn(true);
+  }
+
   useHotkeys({
     '/': () => searchRef.current?.focus(),
-    n: () => board.columnOrder[0] && setAddingColumnId(board.columnOrder[0]),
+    n: addTask,
     t: toggleTheme,
     'shift+?': () => setShowShortcuts(true),
     '?': () => setShowShortcuts(true),
@@ -183,13 +187,33 @@ export default function App() {
   const openCard = openCardId ? board.cards[openCardId] : undefined;
   const dragCard = activeDrag?.type === 'card' ? board.cards[activeDrag.id] : undefined;
   const dragColumn = activeDrag?.type === 'column' ? board.columns[activeDrag.id] : undefined;
+  const dragCardColumn = dragCard && findColumnOfCard(board, dragCard.id);
 
   return (
     <div className="app">
       <Header
         title={board.title}
         onRename={(title) => dispatch({ type: 'board/rename', title })}
-        stats={stats}
+        overview={<ProjectOverview stats={getBoardStats(board)} />}
+        primaryAction={<button type="button" className="btn btn--primary" onClick={addTask}><PlusIcon /> New task</button>}
+        navigation={
+          <nav className="view-nav" aria-label="Project views">
+            <button type="button" className="view-nav__tab" aria-pressed={view === 'board'} onClick={() => setView('board')}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16m6-16v16" />
+              </svg>
+              Board
+            </button>
+            <button type="button" className="view-nav__tab" aria-pressed={view === 'calendar'} onClick={() => setView('calendar')}>
+              <CalendarIcon /> Calendar
+            </button>
+            {view === 'board' && !addingColumn && (
+              <button type="button" className="btn btn--ghost view-nav__add" onClick={() => setAddingColumn(true)}>
+                <PlusIcon size={15} /> Add column
+              </button>
+            )}
+          </nav>
+        }
         filters={filters}
         onFiltersChange={setFilters}
         labels={board.labels}
@@ -206,9 +230,10 @@ export default function App() {
         searchRef={searchRef}
       />
 
-      {filtering && <p className="filter-hint">Filters active — drag & drop is paused until you clear them.</p>}
+      {view === 'board' && filtering && <p className="filter-hint">Filters active — drag & drop is paused until you clear them.</p>}
 
-      <main className="board">
+      {view === 'calendar' ? <CalendarView board={board} visibleCards={visibleCards} onOpen={setOpenCardId} /> : (
+      <main className="board" aria-label="Task board">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
@@ -236,7 +261,7 @@ export default function App() {
           </SortableContext>
 
           <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}>
-            {dragCard && <CardView card={dragCard} labels={board.labels} overlay />}
+            {dragCard && <CardView card={dragCard} labels={board.labels} status={dragCardColumn && getColumnStatus(dragCardColumn)} overlay />}
             {dragColumn && (
               <div className="column column--overlay">
                 <header className="column__header">
@@ -248,21 +273,18 @@ export default function App() {
           </DragOverlay>
         </DndContext>
 
-        <div className="add-column">
-          {addingColumn ? (
+        {addingColumn && (
+          <div className="add-column">
             <InlineForm
               placeholder="Column name"
               submitLabel="Add column"
               onSubmit={(title) => dispatch({ type: 'column/add', title })}
               onCancel={() => setAddingColumn(false)}
             />
-          ) : (
-            <button type="button" className="add-column__btn" onClick={() => setAddingColumn(true)}>
-              <PlusIcon /> Add column
-            </button>
-          )}
-        </div>
+          </div>
+        )}
       </main>
+      )}
 
       <input
         ref={fileRef}

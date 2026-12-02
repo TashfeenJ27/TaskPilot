@@ -1,4 +1,4 @@
-import type { Board, Card, Column } from '../types';
+import type { Board, Card, Column, ColumnStatus } from '../types';
 import { createId } from '../utils/id';
 
 export type BoardAction =
@@ -7,6 +7,7 @@ export type BoardAction =
   | { type: 'column/add'; title: string; id?: string }
   | { type: 'column/rename'; columnId: string; title: string }
   | { type: 'column/setWipLimit'; columnId: string; wipLimit?: number }
+  | { type: 'column/setStatus'; columnId: string; status: ColumnStatus }
   | { type: 'column/delete'; columnId: string }
   | { type: 'column/move'; columnId: string; toIndex: number }
   | { type: 'column/clear'; columnId: string }
@@ -61,6 +62,12 @@ export function boardReducer(board: Board, action: BoardAction): Board {
       if (!column) return board;
       const wipLimit = action.wipLimit && action.wipLimit > 0 ? Math.floor(action.wipLimit) : undefined;
       return { ...board, columns: { ...board.columns, [column.id]: { ...column, wipLimit } } };
+    }
+
+    case 'column/setStatus': {
+      const column = board.columns[action.columnId];
+      if (!column || column.status === action.status) return board;
+      return { ...board, columns: { ...board.columns, [column.id]: { ...column, status: action.status } } };
     }
 
     case 'column/delete': {

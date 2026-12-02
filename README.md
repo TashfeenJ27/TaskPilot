@@ -1,117 +1,95 @@
-<div align="center">
+# TaskPilot
 
-<img src="public/favicon.svg" width="72" alt="Flowboard logo" />
+TaskPilot is a local-first project workspace for planning software releases. Organize tasks on a Kanban board, track progress through checklists, and see scheduled work on a monthly calendar.
 
-# Flowboard
+## Application Preview
 
-**A fast, offline-first Kanban board. Drag & drop, labels, search and dark mode, all in your browser.**
+### Light mode dashboard
 
-[![CI](https://github.com/nvmchris/flowboard/actions/workflows/ci.yml/badge.svg)](https://github.com/nvmchris/flowboard/actions/workflows/ci.yml)
-[![Deploy](https://github.com/nvmchris/flowboard/actions/workflows/deploy.yml/badge.svg)](https://github.com/nvmchris/flowboard/actions/workflows/deploy.yml)
-![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![TaskPilot light mode dashboard showing the project overview and Kanban board](./screenshot.png)
 
-### [Live demo →](https://nvmchris.github.io/flowboard/)
+### Dark mode dashboard
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.webp" />
-  <img src="docs/screenshot-light.webp" alt="Flowboard screenshot showing a product roadmap board with four columns" width="100%" />
-</picture>
+![TaskPilot project overview and Kanban board in dark mode](./dark-mode.png)
 
-</div>
+### Calendar view
+
+![TaskPilot monthly calendar showing scheduled tasks](./calendar.png)
+
+### Task details and checklists
+
+![TaskPilot task editor showing task details and checklist items](./task-details.png)
 
 ## Features
 
-- **Drag & drop** cards between columns and reorder the columns themselves, with mouse, touch or keyboard
-- **Rich cards** with labels, priorities (low, medium, high), due dates (overdue ones are highlighted) and descriptions
-- **WIP limits** per column. The counter turns red when a column gets overloaded
-- **Search & filters** by text, label and priority
-- **Undo / redo** for every change, including a whole drag in one step
-- **Import / export** the board as JSON to back it up or move it to another device
-- **Light & dark theme** that follows your system and can be toggled with one key
-- **Offline-first**: no account, no server. Everything is stored in `localStorage`
-- **Accessible**: native `<dialog>` modals, ARIA labels, a visible focus ring and reduced-motion support
-- **Responsive**: columns snap into place on phones
+- Drag tasks between columns and reorder columns with a mouse, touch, or keyboard. Set work-in-progress limits per column.
+- Create, edit, and delete tasks with descriptions, color-coded labels, priorities, and due dates. Add, rename, complete, or remove checklist items in the task editor. Saved completion appears on the card.
+- See total tasks, completed tasks, in-progress tasks, overdue tasks, and completion percentage across the entire board. Column status controls how tasks are counted. Use a column’s action menu to set its status. Tasks due before today are overdue unless they are in a completed column.
+- Browse scheduled tasks in the calendar and open them directly. Search and filter by priority or label in either view.
+- Undo and redo board edits, export and import JSON backups, and switch between light and dark themes. Light mode is the default.
+- Start with the synthetic Product Launch demo. It includes accessibility, performance, and QA work with sample checklists and dates.
+
+## Technology stack
+
+| Area | Technology |
+| --- | --- |
+| User interface | React, TypeScript, and CSS |
+| Drag-and-drop | dnd-kit |
+| Development and production build | Vite |
+| Tests and linting | Vitest, Testing Library, and ESLint |
+| Persistence | Browser local storage and JSON backups |
+
+## Getting started
+
+Install Node.js 24 LTS (24.15 or later) and run these commands from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173` or the URL printed by Vite.
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run the Vitest suite |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Type-check and build the static app into `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+TaskPilot stores board data and theme preferences in the current browser’s local storage. Export a JSON backup to move a board to another browser or origin.
+
+## Verification
+
+| Check | Last recorded result |
+| --- | --- |
+| `npm test` | 34 tests passed across 6 files, including checklist persistence, legacy board loading, and project statistics |
+| `npm run lint` | Passed |
+| `npm run build` | Passed |
+| `npm audit` | 0 vulnerabilities reported after compatible dependency updates |
+| Headless Chrome | Verified pointer drag-and-drop, statistics updates, undo and redo, theme switching, and board and calendar layouts at 390px |
+
+Touch and keyboard dragging were outside the browser smoke check.
 
 ## Keyboard shortcuts
 
 | Key | Action |
 | --- | --- |
-| <kbd>N</kbd> | New card in the first column |
-| <kbd>/</kbd> | Focus search |
-| <kbd>T</kbd> | Toggle light / dark theme |
-| <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Undo |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo |
-| <kbd>Space</kbd>, then arrow keys | Pick up a focused card and move it |
-| <kbd>Enter</kbd> | Open the focused card |
-| <kbd>?</kbd> | Show all shortcuts |
+| N | Add a task to the first column |
+| / | Focus search |
+| T | Toggle light or dark mode |
+| Ctrl/Cmd + Z | Undo |
+| Ctrl/Cmd + Shift + Z or Ctrl/Cmd + Y | Redo |
+| Space, then arrows | Pick up and move a focused task or column |
+| Enter | Open a focused task |
+| ? | Show keyboard shortcuts |
 
-## Tech stack
+## Original contributions and compatibility
 
-| Area | Choice |
-| --- | --- |
-| UI | [React 19](https://react.dev) and plain CSS with custom properties (no UI framework) |
-| Language | [TypeScript](https://www.typescriptlang.org) in strict mode |
-| Drag & drop | [dnd-kit](https://dndkit.com) |
-| Build | [Vite](https://vite.dev) |
-| Tests | [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com) |
-| CI/CD | GitHub Actions to GitHub Pages |
+TaskPilot builds on [Flowboard by nvmchris](https://github.com/nvmchris/flowboard). It retains the original Kanban editor, drag-and-drop, filtering, undo history, and JSON workflow. TaskPilot adds the project overview, configurable column statuses, task checklists, monthly calendar, redesigned light and dark workspace, updated demo board, and regression tests for statistics, legacy data, and checklist persistence.
 
-## Getting started
+Existing boards on the same origin load from the original storage key. Version 1 Flowboard exports can also be imported through **Board actions**. For older boards, TaskPilot recognizes the original Done and In Progress columns and common equivalents by name. Use the column action menu to assign a status to custom columns.
 
-Requires Node.js 20.19 or newer.
+## Licence
 
-```bash
-git clone https://github.com/nvmchris/flowboard.git
-cd flowboard
-npm install
-npm run dev
-```
-
-Then open <http://localhost:5173>.
-
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server with hot reload |
-| `npm run build` | Typecheck and build for production into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm test` | Run the test suite |
-| `npm run lint` | Lint the code with ESLint |
-
-## Project structure
-
-```
-src/
-├── components/     UI components (columns, cards, dialogs, header, menus)
-├── hooks/          useTheme, useHotkeys
-├── store/
-│   ├── boardReducer.ts   all board state changes as a pure, tested reducer
-│   ├── useBoard.ts       state, undo/redo history and drag transactions
-│   ├── storage.ts        localStorage persistence and import validation
-│   └── seed.ts           demo board shown on first visit
-├── utils/          filtering, due dates, ids
-├── types.ts        domain model (Board, Column, Card, Label)
-└── App.tsx         layout and drag & drop wiring
-```
-
-### How it works
-
-All changes to the board go through a single pure reducer
-([`boardReducer.ts`](src/store/boardReducer.ts)), so every action is easy to test and
-undo. `useBoard` wraps it with a history stack. While a drag is in progress, all the
-intermediate moves are grouped into one transaction, so a single <kbd>Ctrl</kbd>+<kbd>Z</kbd>
-reverts the whole drag, and cancelling a drag with <kbd>Esc</kbd> restores the board exactly.
-
-## Roadmap
-
-- [ ] Multiple boards
-- [ ] Custom labels editor
-- [ ] Checklists inside cards
-- [ ] Real-time collaboration (CRDT based)
-- [ ] Installable PWA with offline caching
-
-## License
-
-[MIT](LICENSE) © nvmchris
+[MIT](LICENSE) © 2026 nvmchris.

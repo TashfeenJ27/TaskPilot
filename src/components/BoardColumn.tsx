@@ -7,6 +7,13 @@ import { SortableCard } from './SortableCard';
 import { InlineForm } from './InlineForm';
 import { Menu } from './Menu';
 import { MoreIcon, PlusIcon, TrashIcon } from './Icons';
+import { getColumnStatus } from '../utils/stats';
+
+const statuses = [
+  { value: 'open', label: 'Open' },
+  { value: 'in-progress', label: 'In progress' },
+  { value: 'completed', label: 'Completed' },
+] as const;
 
 interface Props {
   column: Column;
@@ -43,6 +50,7 @@ export function BoardColumn({
   });
 
   const overLimit = column.wipLimit !== undefined && totalCount > column.wipLimit;
+  const status = getColumnStatus(column);
 
   function commitTitle() {
     setEditingTitle(false);
@@ -68,6 +76,7 @@ export function BoardColumn({
       className={`column${isDragging ? ' column--dragging' : ''}${overLimit ? ' column--over-limit' : ''}`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       aria-label={`${column.title} column`}
+      data-status={status}
     >
       <header className="column__header" {...attributes} {...listeners} aria-roledescription="Draggable column">
         {editingTitle ? (
@@ -103,6 +112,10 @@ export function BoardColumn({
             { label: 'Add card', icon: <PlusIcon size={14} />, onSelect: () => setAdding(true) },
             { label: 'Rename column', onSelect: () => setEditingTitle(true) },
             { label: column.wipLimit ? 'Change WIP limit' : 'Set WIP limit', onSelect: promptWipLimit },
+            ...statuses.filter(({ value }) => value !== status).map(({ value, label }) => ({
+              label: `Set status to ${label}`,
+              onSelect: () => dispatch({ type: 'column/setStatus', columnId: column.id, status: value }),
+            })),
             { label: 'Clear all cards', onSelect: () => dispatch({ type: 'column/clear', columnId: column.id }) },
             { label: 'Delete column', icon: <TrashIcon size={14} />, danger: true, onSelect: () => onDelete(column) },
           ]}
@@ -112,7 +125,7 @@ export function BoardColumn({
       <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         <ul className="column__cards">
           {cards.map((card) => (
-            <SortableCard key={card.id} card={card} labels={labels} disabled={dragDisabled} onOpen={onOpenCard} />
+            <SortableCard key={card.id} card={card} labels={labels} disabled={dragDisabled} status={status} onOpen={onOpenCard} />
           ))}
           {cards.length === 0 && !adding && (
             <li className="column__empty">{totalCount > 0 ? 'No matching cards' : 'Drop cards here'}</li>

@@ -1,4 +1,11 @@
 export type Priority = 'low' | 'medium' | 'high';
+export type ColumnStatus = 'open' | 'in-progress' | 'completed';
+
+export interface ChecklistItem {
+  id: string;
+  title: string;
+  completed: boolean;
+}
 
 export interface Label {
   id: string;
@@ -14,6 +21,7 @@ export interface Card {
   priority: Priority;
   dueDate?: string; // ISO date, yyyy-mm-dd
   createdAt: number;
+  checklist?: ChecklistItem[];
 }
 
 export interface Column {
@@ -21,6 +29,7 @@ export interface Column {
   title: string;
   cardIds: string[];
   wipLimit?: number;
+  status?: ColumnStatus;
 }
 
 export interface Board {

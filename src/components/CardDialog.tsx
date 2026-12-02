@@ -2,8 +2,9 @@ import { useState, type CSSProperties } from 'react';
 import type { Board, Card, Priority } from '../types';
 import type { BoardAction } from '../store/boardReducer';
 import { findColumnOfCard } from '../store/boardReducer';
+import { createId } from '../utils/id';
 import { Dialog } from './Dialog';
-import { TrashIcon } from './Icons';
+import { PlusIcon, TrashIcon } from './Icons';
 
 interface Props {
   board: Board;
@@ -30,6 +31,7 @@ export function CardDialog({ board, card, dispatch, onDelete, onClose }: Props) 
         priority: draft.priority,
         labelIds: draft.labelIds,
         dueDate: draft.dueDate || undefined,
+        checklist: draft.checklist?.flatMap((item) => item.title.trim() ? [{ ...item, title: item.title.trim() }] : []),
       },
     });
     if (column && columnId && columnId !== column.id) {
@@ -146,6 +148,49 @@ export function CardDialog({ board, card, dispatch, onDelete, onClose }: Props) 
               </button>
             ))}
           </div>
+        </fieldset>
+        <fieldset className="field checklist">
+          <legend className="field__label">Checklist</legend>
+          {draft.checklist?.map((item, index) => (
+            <div className="checklist__row" key={item.id}>
+              <input
+                type="checkbox"
+                aria-label={`Complete checklist item ${index + 1}`}
+                checked={item.completed}
+                onChange={(e) => {
+                  const completed = e.target.checked;
+                  setDraft((current) => ({
+                    ...current,
+                    checklist: current.checklist?.map((entry) => entry.id === item.id ? { ...entry, completed } : entry),
+                  }));
+                }}
+              />
+              <input
+                className="input"
+                aria-label={`Checklist item ${index + 1}`}
+                placeholder="What needs to be done?"
+                value={item.title}
+                onChange={(e) => {
+                  const title = e.target.value;
+                  setDraft((current) => ({
+                    ...current,
+                    checklist: current.checklist?.map((entry) => entry.id === item.id ? { ...entry, title } : entry),
+                  }));
+                }}
+              />
+              <button type="button" className="icon-btn" aria-label={`Remove checklist item ${index + 1}`} onClick={() => {
+                setDraft((current) => ({ ...current, checklist: current.checklist?.filter((entry) => entry.id !== item.id) }));
+              }}>
+                <TrashIcon size={15} />
+              </button>
+            </div>
+          ))}
+          <button type="button" className="btn btn--ghost btn--sm checklist__add" onClick={() => {
+            const item = { id: createId('check'), title: '', completed: false };
+            setDraft((current) => ({ ...current, checklist: [...(current.checklist ?? []), item] }));
+          }}>
+            <PlusIcon size={15} /> Add checklist item
+          </button>
         </fieldset>
         <button type="submit" hidden />
       </form>

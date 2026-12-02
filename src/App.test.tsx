@@ -46,4 +46,44 @@ describe('App', () => {
     await user.click(within(screen.getByRole('status', { name: 'Notifications' })).getByRole('button', { name: 'Undo' }));
     expect(screen.getByText('Card cover images')).toBeInTheDocument();
   });
+
+  it('saves checklist edits and completion across a reload', async () => {
+    const user = userEvent.setup();
+    const app = render(<App />);
+    await user.click(screen.getByText('Card cover images'));
+    await user.click(screen.getByRole('button', { name: 'Add checklist item' }));
+    await user.type(screen.getByRole('textbox', { name: 'Checklist item 1' }), 'Review mockups');
+    await user.click(screen.getByRole('checkbox', { name: 'Complete checklist item 1' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    const card = () => screen.getByRole('button', { name: 'Card cover images' });
+    expect(within(card()).getByRole('progressbar', { name: 'Checklist progress' })).toHaveAttribute('value', '1');
+
+    app.unmount();
+    render(<App />);
+    expect(within(card()).getByText('1/1')).toBeInTheDocument();
+    await user.click(card());
+    expect(screen.getByRole('textbox', { name: 'Checklist item 1' })).toHaveValue('Review mockups');
+    expect(screen.getByRole('checkbox', { name: 'Complete checklist item 1' })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Remove checklist item 1' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(within(card()).queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('opens calendar tasks and updates overview when a task moves to Done', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const overview = within(screen.getByRole('region', { name: 'Project overview' }));
+    expect(overview.getByRole('progressbar')).toHaveAttribute('value', '22');
+    await user.click(screen.getByRole('button', { name: 'Calendar' }));
+    const calendar = within(screen.getByRole('main', { name: 'Task calendar' }));
+    let task = calendar.queryByRole('button', { name: /Polish dark mode palette/ });
+    if (!task) {
+      await user.click(calendar.getByRole('button', { name: 'Next' }));
+      task = calendar.getByRole('button', { name: /Polish dark mode palette/ });
+    }
+    await user.click(task);
+    await user.selectOptions(screen.getByLabelText('Column'), 'done');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(overview.getByRole('progressbar')).toHaveAttribute('value', '33');
+  });
 });

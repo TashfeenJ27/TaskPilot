@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type RefObject } from 'react';
+import { useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import type { Filters, Label, Priority } from '../types';
 import type { Theme } from '../hooks/useTheme';
 import { isFilterActive } from '../utils/filter';
@@ -20,7 +20,9 @@ import {
 interface Props {
   title: string;
   onRename: (title: string) => void;
-  stats: { total: number; done: number };
+  overview: ReactNode;
+  navigation: ReactNode;
+  primaryAction: ReactNode;
   filters: Filters;
   onFiltersChange: (filters: Filters) => void;
   labels: Label[];
@@ -38,9 +40,8 @@ interface Props {
 }
 
 export function Header({ searchRef, ...props }: Props) {
-  const { filters, onFiltersChange, labels, stats } = props;
+  const { filters, onFiltersChange, labels } = props;
   const [editing, setEditing] = useState(false);
-  const progress = stats.total === 0 ? 0 : Math.round((stats.done / stats.total) * 100);
 
   function toggleLabel(id: string) {
     const labelIds = filters.labelIds.includes(id)
@@ -54,36 +55,8 @@ export function Header({ searchRef, ...props }: Props) {
       <div className="topbar__row">
         <div className="brand">
           <Logo />
-          <span className="brand__name">Flowboard</span>
+          <span className="brand__name">TaskPilot</span>
         </div>
-        <span className="topbar__divider" />
-        {editing ? (
-          <input
-            className="board-title-input"
-            defaultValue={props.title}
-            autoFocus
-            aria-label="Board title"
-            onBlur={(e) => {
-              props.onRename(e.target.value);
-              setEditing(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') e.currentTarget.blur();
-              if (e.key === 'Escape') setEditing(false);
-            }}
-          />
-        ) : (
-          <button type="button" className="board-title" onClick={() => setEditing(true)} title="Rename board">
-            {props.title}
-          </button>
-        )}
-        <div className="progress" title={`${stats.done} of ${stats.total} cards done`}>
-          <div className="progress__bar">
-            <div className="progress__fill" style={{ width: `${progress}%` }} />
-          </div>
-          <span className="progress__text">{progress}% done</span>
-        </div>
-
         <span className="spacer" />
 
         <div className="toolbar">
@@ -115,6 +88,37 @@ export function Header({ searchRef, ...props }: Props) {
         </div>
       </div>
 
+      <section className="project" aria-label="Project overview">
+        <div className="project__head">
+          <div className="project__identity">
+            <span className="project__context">Project workspace</span>
+            {editing ? (
+              <input
+                className="board-title-input"
+                defaultValue={props.title}
+                autoFocus
+                aria-label="Board title"
+                onBlur={(e) => {
+                  props.onRename(e.target.value);
+                  setEditing(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.currentTarget.blur();
+                  if (e.key === 'Escape') setEditing(false);
+                }}
+              />
+            ) : (
+              <h1><button type="button" className="board-title" onClick={() => setEditing(true)} title="Rename board">
+                {props.title}
+              </button></h1>
+            )}
+          </div>
+          {props.primaryAction}
+        </div>
+        {props.overview}
+      </section>
+
+      {props.navigation}
       <div className="topbar__row topbar__row--filters">
         <label className="search">
           <SearchIcon />
