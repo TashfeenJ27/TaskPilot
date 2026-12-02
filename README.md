@@ -4,6 +4,8 @@ TaskPilot is a local-first project workspace for planning software releases. Org
 
 ## Application Preview
 
+[Live demo on GitHub Pages](https://tashfeenj27.github.io/TaskPilot/) (pending deployment verification).
+
 ### Light mode dashboard
 
 ![TaskPilot light mode dashboard showing the project overview and Kanban board](./screenshot.png)
@@ -55,7 +57,7 @@ Open `http://localhost:5173` or the URL printed by Vite.
 | `npm test` | Run the Vitest suite |
 | `npm run lint` | Run ESLint |
 | `npm run build` | Type-check and build the static app into `dist/` |
-| `npm run preview` | Serve the production build locally |
+| `npm run preview` | Serve the production build locally at `/TaskPilot/` |
 
 TaskPilot stores board data and theme preferences in the current browser’s local storage. Export a JSON backup to move a board to another browser or origin.
 

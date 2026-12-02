@@ -2,9 +2,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Relative base so the build works locally and under a GitHub Pages project path.
-export default defineConfig({
-  base: './',
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? '/TaskPilot/' : '/',
   plugins: [react()],
   test: {
     environment: 'jsdom',
@@ -12,4 +11,4 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
   },
-});
+}));
